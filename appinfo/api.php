@@ -40,6 +40,9 @@ if(checkPermissions()){
 		case "listMembers":
 			$result = listMembers();
 			break;
+		case "isMember":
+			$result = isMember();
+			break;
 		case "createGroup":
 			$result = createGroup();
 			break;
@@ -85,11 +88,11 @@ function checkPermissions() {
 	\OC_Log::write('saml', 'Checking permissions: '.$user. ' --> '.$group. ' --> '.$action, \OC_Log::WARN);
 	return !empty($user) && (!empty($group)||in_array($action, ["disableUser", "enableUser", "createGroup"])) &&
 	
-	($action=="listMembers" && OC_User_Group_Admin_Util::inGroup($user, $group) &&
+	(($action=="listMembers" || $action=="isMember") && OC_User_Group_Admin_Util::inGroup($user, $group) &&
 			!OC_User_Group_Admin_Util::groupIsHidden($group) ||
 			
 		(OC_User::isAdminUser($user) || $user===$owner) &&
-			(in_array($action, ["listMembers", "deleteGroup"]) ||
+			(in_array($action, ["listMembers", "isMember", "deleteGroup"]) ||
 					!empty($member) && $member!=OC_User_Group_Admin_Util::$UNKNOWN_GROUP_MEMBER) ||
 			
 			// Anyone can create a group, disabling user permissions is checked by setUserStatus()
@@ -228,6 +231,21 @@ function listMembers(){
 	}
 	$ret['members'] = array_map(function($row){unset($row['gid']);unset($row['type']);unset($row['owner']);return $row;}, $res);
 	return $ret;
+}
+
+function isMember(){
+	global $group, $member;
+	$res = false;
+	if(empty($group) || empty($member)){
+		return $res;
+	}
+	if(OC_User_Group_Admin_Util::inGroup($member, $group)){
+		$res = true;
+	}
+	else{
+		$res = false;
+	}
+	return $res;
 }
 
 function createGroup(){
