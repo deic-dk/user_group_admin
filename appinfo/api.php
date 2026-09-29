@@ -20,7 +20,7 @@ $format = empty($_GET['format'])?'':$_GET['format'];
 
 $msg = empty($owner)&&!in_array($action, ["disableUser", "enableUser", "createGroup"])?"No such group":"";
 
-\OC_Log::write('saml', 'Managing group: '.$user. ' --> '.$group. ' --> '.$action, \OC_Log::WARN);
+\OC_Log::write('user_group_admin', 'Managing group: '.$user. ' --> '.$group. ' --> '.$action, \OC_Log::WARN);
 
 $result = false;
 if(checkPermissions()){
@@ -85,8 +85,10 @@ else{
 // Basic permission checks
 function checkPermissions() {
 	global $action, $group, $owner, $user, $member;
-	\OC_Log::write('saml', 'Checking permissions: '.$user. ' --> '.$group. ' --> '.$action, \OC_Log::WARN);
-	return !empty($user) && (!empty($group)||in_array($action, ["disableUser", "enableUser", "createGroup"])) &&
+	\OC_Log::write('user_group_admin', 'Checking permissions: '.$user. ' --> '.$group. ' --> '.$action, \OC_Log::WARN);
+	return \OCA\FilesSharding\Lib::checkIP() ||
+	
+	!empty($user) && (!empty($group)||in_array($action, ["disableUser", "enableUser", "createGroup"])) &&
 	
 	(($action=="listMembers" || $action=="isMember") && OC_User_Group_Admin_Util::inGroup($user, $group) &&
 			!OC_User_Group_Admin_Util::groupIsHidden($group) ||
